@@ -1,0 +1,24 @@
+services:
+  # Service 1: The Browser (The "Server")
+  selenium:
+    image: selenium/standalone-chrome:latest
+    shm_size: 2g # Prevents browser crashes due to low shared memory
+    ports:
+      - "4444:4444" # Expose the control port
+      - "7900:7900" # (Optional) View the browser via web VNC if needed
+    volumes:
+      # PERSISTENCE: Maps a local folder to the container so you don't scan QR every time
+      - ./chrome_data:/home/seluser/userdata
+      # SNAPSHOTS: Maps a folder to save the QR code image so you can see it
+      - ./snapshots:/home/seluser/snapshots
+
+  # Service 2: Your Code (The "Client")
+  bot:
+    build: .
+    depends_on:
+      - selenium
+    volumes:
+      - ./src:/app  # Live code editing
+      - ./snapshots:/app/snapshots # To read the QR screenshot
+    environment:
+      - SELENIUM_URL=http://selenium:4444/wd/hub
